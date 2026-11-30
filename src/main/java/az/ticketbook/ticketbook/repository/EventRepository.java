@@ -117,5 +117,15 @@ public class EventRepository {
         return optionalEvent;
     }
 
+    //-------------------------DELETE BY ID EVENTS METHOD---------------------------------------
+
+
+    // Biz burada void istifade edirik ki hech bir deyer qaytarmadigini bildirir. Ona gore biz void ishledirik
+    public void deleteById(Long id) {
+
+        events.remove(id);
+
+    }
+
 
 }
