@@ -77,4 +77,45 @@ public class EventRepository {
         return eventList;
     }
 /*Bes yeni event obyektleri yaranmir? Xeyr. Bu hisse chox vacibdir. Biz new ArrayList yaziriq, new Event yazmiriq. */
+
+
+    //-------------------------FINDBYID EVENTS METHOD---------------------------------------
+/*
+* Biz evvelceden oyrenmishdik ki,
+*
+* public Event findById(Long id) {
+
+    Event event = events.get(id);
+
+    return event;
+}
+*
+*
+* Biz bele bir usulla eventlerimi IDlerine gore tapa bilerdik. Amma burada bele bir problem yarana bilerki,
+* Event event = findById(100L); Eger idsi 100 olan event movcud deilse o zaman events.get() bize null qaytaracaq. getName chagirsaq, bize nullpointer
+* qaytaracaq. Bunu handle elemek olar amma oyrenirik deye ferqli usullar yoxlamaq lazimdir. Bunun uchunde arashdirdigim zaman Optional istifade ede bilceyimi gordum
+*
+*
+*
+* Optional o demekdir ki event olada biler olmayada biler. Bunu qarishdirmaq olmaz ki optional ozu event deil, o event
+* obyektini oz daxilinde saxlayan bir struktordu.
+*
+*
+* Burada bizim esas ustunlyumuz odurki metodu chagiran Eventin tapilmamasi ehtimaliini nezere almali oldugunu
+* metodun return type-indan basha dushur
+*
+*
+*
+* Optional.ofNullable() her iki veziyyetde ozu idare edir. Buna gore de bizim elave if-else yazmagimiza ehtiyac qalmir*/
+
+    public Optional<Event> findById(Long id) {
+
+        Event event = events.get(id);
+
+        Optional<Event> optionalEvent = Optional.ofNullable(event);
+
+        return optionalEvent;
+    }
+
+
 }
