@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="690" viewBox="0 0 960 690" role="img" aria-label="Seat reservation sequence diagram">
+<rect width="960" height="690" fill="white"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#52697F"/></marker></defs>
+<g font-family="DejaVu Sans, sans-serif" fill="#172B4D">
+<text x="26" y="36" font-size="23" font-weight="bold">05  |  Sequence diagram — reserve a seat</text>
+<rect x="9" y="60" width="182" height="43" rx="8" fill="#EAF2FC" stroke="#71859B"/><text x="100" y="87" font-size="13" text-anchor="middle" font-weight="bold">Customer</text><path d="M100 103 V660" stroke="#A7B8C8" stroke-dasharray="6 5"/>
+<rect x="254" y="60" width="182" height="43" rx="8" fill="#EAF2FC" stroke="#71859B"/><text x="345" y="87" font-size="13" text-anchor="middle" font-weight="bold">BookingController</text><path d="M345 103 V660" stroke="#A7B8C8" stroke-dasharray="6 5"/>
+<rect x="509" y="60" width="182" height="43" rx="8" fill="#EAF2FC" stroke="#71859B"/><text x="600" y="87" font-size="13" text-anchor="middle" font-weight="bold">BookingService</text><path d="M600 103 V660" stroke="#A7B8C8" stroke-dasharray="6 5"/>
+<rect x="754" y="60" width="182" height="43" rx="8" fill="#EAF2FC" stroke="#71859B"/><text x="845" y="87" font-size="13" text-anchor="middle" font-weight="bold">Repository / DB</text><path d="M845 103 V660" stroke="#A7B8C8" stroke-dasharray="6 5"/>
+<path d="M100 145 H345" stroke="#52697F" stroke-width="1.6"  marker-end="url(#arrow)"/><text x="222.5" y="135" font-size="12" text-anchor="middle">POST /api/bookings</text>
+<path d="M345 187 H600" stroke="#52697F" stroke-width="1.6"  marker-end="url(#arrow)"/><text x="472.5" y="177" font-size="12" text-anchor="middle">reserveSeat()</text>
+<path d="M600 232 H845" stroke="#52697F" stroke-width="1.6"  marker-end="url(#arrow)"/><text x="722.5" y="222" font-size="12" text-anchor="middle">Find seat / check availability</text>
+<path d="M845 274 H600" stroke="#52697F" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/><text x="722.5" y="264" font-size="12" text-anchor="middle">Seat AVAILABLE</text>
+<rect x="492" y="292" width="452" height="52" rx="6" fill="#FFF1D9" stroke="#C09A55"/><text x="718" y="312" text-anchor="middle" font-size="12">Validate event and seat; reserve atomically</text><text x="718" y="330" text-anchor="middle" font-size="12">Safe Booking phase: transaction + lock / conditional update</text>
+<path d="M600 378 H845" stroke="#52697F" stroke-width="1.6"  marker-end="url(#arrow)"/><text x="722.5" y="368" font-size="12" text-anchor="middle">Save HELD seat + PENDING booking</text>
+<path d="M845 420 H600" stroke="#52697F" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/><text x="722.5" y="410" font-size="12" text-anchor="middle">Booking saved / committed</text>
+<path d="M600 462 H345" stroke="#52697F" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/><text x="472.5" y="452" font-size="12" text-anchor="middle">Booking response DTO</text>
+<path d="M345 504 H100" stroke="#52697F" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/><text x="222.5" y="494" font-size="12" text-anchor="middle">201 Created</text>
+<rect x="25" y="548" width="910" height="76" rx="8" fill="#F2F6FA" stroke="#A7B8C8"/><text x="44" y="573" font-weight="bold" font-size="13">Alternative: seat unavailable</text><text x="44" y="596" font-size="12">Return 409 Conflict; do not create a second active booking. No partial writes.</text></g></svg>
