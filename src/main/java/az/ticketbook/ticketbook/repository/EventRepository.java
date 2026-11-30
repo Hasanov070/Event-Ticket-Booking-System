@@ -79,7 +79,7 @@ public class EventRepository {
 /*Bes yeni event obyektleri yaranmir? Xeyr. Bu hisse chox vacibdir. Biz new ArrayList yaziriq, new Event yazmiriq. */
 
 
-    //-------------------------FINDBYID EVENTS METHOD---------------------------------------
+    //-------------------------FIND BY ID EVENTS METHOD---------------------------------------
 /*
 * Biz evvelceden oyrenmishdik ki,
 *
@@ -127,5 +127,17 @@ public class EventRepository {
 
     }
 
+
+    //-------------------------EXISTS BY ID EVENTS METHOD---------------------------------------
+
+    public boolean existsById(Long id) {
+
+        boolean exists = events.containsKey(id);
+
+        return exists;
+    }
+
+    /*Burada biz sadece ID nin olub olmadigin yoxlayib bize true yoxsa false value vermeyini isteyirik ki servicede biz business rulelari
+    * yazanda bize rahat olsun*/
 
 }
