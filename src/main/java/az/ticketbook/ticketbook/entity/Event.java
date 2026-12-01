@@ -29,11 +29,10 @@ public class Event {
     // Constructor hazirlayaraq yeni event yaradarken onun melumatlarin qebul edeceyik
 
     public  Event(
-            Long id,
             String name,
             String description,
             String location,
-            String eventDate,
+            LocalDateTime eventDate,
             int capacity
     )
     /*Burada bele bir sual yarana bilerki niye statusu parametr kim qebul etmedik chunki, bizim qaydamiza esasen her bir event yaranarken
@@ -41,11 +40,10 @@ public class Event {
     * bir shey istmeirik.*/
 
     {
-        this.id = id;
         this.name = name;
         this.description = description;
         this.location = location;
-        this.eventDate = LocalDateTime.parse(eventDate, FORMATTER);
+        this.eventDate = eventDate;
         this.capacity = capacity;
         this.status = EventStatus.DRAFT;
 
@@ -70,8 +68,8 @@ public class Event {
         return location;
     }
 
-    public void setEventDate(String eventDate) {
-        this.eventDate = LocalDateTime.parse(eventDate, FORMATTER);
+    public LocalDateTime getEventDate() {
+        return eventDate;
     }
 
     public int getCapacity(){
@@ -85,8 +83,12 @@ public class Event {
 
     // Setter methodlari
 
-    /*Sual yarana bilerki, neye gore biz ID ve status uchun setter methodlari yazmadiq chunki sebeb budurki, biz isteyirik ki, ID event
-    * yaradilanda deyishdirmesin ve status event yaradilanda DRAFT kimi yaransin.*/
+    /*Sual yarana bilerki, neye gore biz status uchun setter methodlari yazmadiq chunki sebeb budurki, biz isteyirik ki, status event yaradilanda DRAFT kimi yaransin.
+    * setId() var amma onu yanliz EventRepository.save() chagiracaq.*/
+
+    public void setId(Long id){
+        this.id = id;
+    }
 
     public void setName(String name) {
         this.name = name;

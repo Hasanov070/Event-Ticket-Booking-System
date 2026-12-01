@@ -1,19 +1,98 @@
 package az.ticketbook.ticketbook.service;
 
+import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.repository.EventRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 /*Burada goruruk ki, EventService EventRepository ile birlikde ishlemek isteyir. Ona gore de biz burada
 * constructor injection dan istifade edeceyik*/
-@Service // burada service bildirir ki, bu class programin business logic hissesidir.
 
+
+
+
+@Service // burada service bildirir ki, bu class programin business logic hissesidir.
 
 public class EventService {
 
-    private final  EventRepository eventRepository;
+    private final  EventRepository eventRepository; // field
+
+// Dependency = bir classin ishlemesi uchun lazim olan bashqa obyekt. Burda EventService in dependency si
+    // EventRepositorydi.
 
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository) { //parametr
         this.eventRepository = eventRepository;
+
+        // Bu setri yazmasan ne olar? Paramtr consturctor biten kimi itir, field ise bosh qalir
+        /*Amma final oldugu uchun java buna icaze vermir  ve bize compile error atir. variable eventRepository
+        * might not have been initialized. final bizi bu sehvden qoruyur.*/
     }
+
+    /*Biz oyrenmishdik ki, 3 cur injection methodumuz var. Constructor, setter ve field. Burada constructor injection istifade
+    * edirik ki, birinisi repository olmadan EventService yaradila bilmez ve yarimchiq oject ola bilmez. final keywordu istifade edirik esas ferq budur
+    * buda o demekdirki field bir defe teyin olunur sonradan bashqa objectle evez edile bilmez. Bununla birlikde bizim test yazamigiz daha rahat olacaq
+    * gelecekde bununla bagli oyrenerek test edecem.*/
+
+    // Bir point bizde final referansi deyishdirilmez edir, obyektin ozunu yox. Yeniki evertRepository = bashqaRepo olmaz
+    // Amma eventRepository.save(event); olar burada objectin ichi deyishir buda normaldi.
+
+
+//------------------------------- createEvent() ve avtomatik ID yaradilmasi-------------------
+
+
+    /*Bizim kohne simple event ticketing de IDni chagiran verirdi ve bize problem yaradirdi
+    * ilkin olaraq istifacechi ID yazirdi buda o demek idiki istifadechi baxmali idiki hansi ID boshdur.
+    * Eger yanlishliqla ID yazilsa idi bunun uchun biz duplicateException atirdiq. Amma real sistemlerde IDni sistem ozu verir
+    * Bizde bunu melheli shekilde geleceyik. Biz hal hazirda real database yerine Map istifade edirik bunu gelecekde dataabase e deyisceheiyk
+    * Orda da @GenerateValue anotation dan istifade edeceyik
+    *
+    *
+    *
+    *
+    *
+    * Biz burada AtomicLong istifade etmeliyik. Sbeb odurki, biz oyrenmishdik ki bean default olaraq
+    * singleton dur.Butun tetbiqimizde birdene EventRepository var. Elave olaraq spring de web her sorgunu ayri thread de ishledi
+    * meselen ferz edekki iki admin eyni anda tedbir yaradarsa nextID+
+    *
+    *1. nextId-ni oxu        (thread A: 5)      (thread B: 5)
+    2.1 əlavə et             (thread A: 6)      (thread B: 6)
+    3. geri yaz             (thread A: 6)      (thread B: 6)
+    *
+    *
+    *
+    * Netice de her iki tedbir ID = 5 alir ve Map biri digerin qiymetini silir. Buna biz race condition
+    * deyirk ve chox ciddi problemdi. Bunun qarshisin almaq uchun biz AtomicLong methodundan istifade edeceyik,
+    * hansiki bu problemi hell edir. (atomic) yeni bolunmez edir.
+    *
+    * */
+
+
+    public Event createEvent(String name, String description, String location, LocalDateTime eventDate, int capacity){
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Tədbirin adı boş ola bilməz");
+        }
+
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("Tutum 0-dan böyük olmalıdır");
+        }
+
+        if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Tədbirin tarixi gələcəkdə olmalıdır");
+        }
+
+
+        Event event = new Event(name.trim(), description, location, eventDate, capacity);
+
+        return eventRepository.save(event);
+
+    }
+
+
+
+
+
+
 }

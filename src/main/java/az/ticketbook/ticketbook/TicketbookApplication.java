@@ -14,17 +14,17 @@ public class TicketbookApplication {
 
 
 
-		Event event = new Event(
-				1L,
-				"Formula 1",
-				"Azerbaijan Grand Prix",
-				"Baku",
-				"19.09.2027 15:00",
-				5000
-		);
+//		Event event = new Event(
+//				1L,
+//				"Formula 1",
+//				"Azerbaijan Grand Prix",
+//				"Baku",
+//				"19.09.2027 15:00",
+//				5000
+//		);
 
-		System.out.println(event);
-		System.out.println(event.getStatus());
+//		System.out.println(event);
+//		System.out.println(event.getStatus());
 	}
 
 }

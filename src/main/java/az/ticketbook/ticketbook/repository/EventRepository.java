@@ -4,48 +4,129 @@ import az.ticketbook.ticketbook.entity.Event;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /*Burada Repository o spring e deyirki hemin class melumatlarin saxlanilmasina aiddir ve spring terefinden idare olunmalidir*/
 @Repository
 public class EventRepository {
 
-    // Bu hissede biz ozumuz new EventRepository() termininden istifade etmirik. Oyrediyimiz kimi bu ishi bize Spring komek edecek.
+
+    //------------------------------- createEvent() ve avtomatik ID yaradilmasi-------------------
 
 
-    // Amma biz diqqetle baxsaq gorerik ki, LinkedHashMap uchun biz new keyworddunden istifade edirik chunki biz ozumuz yaradiriq.
-    private final Map<Long, Event> events =
-            new LinkedHashMap<>();
+    /*Bizim kohne simple event ticketing de IDni chagiran verirdi ve bize problem yaradirdi
+    * ilkin olaraq istifacechi ID yazirdi buda o demek idiki istifadechi baxmali idiki hansi ID boshdur.
+    * Eger yanlishliqla ID yazilsa idi bunun uchun biz duplicateException atirdiq. Amma real sistemlerde IDni sistem ozu verir
+    * Bizde bunu melheli shekilde geleceyik. Biz hal hazirda real database yerine Map istifade edirik bunu gelecekde dataabase e deyisceheiyk
+    * Orda da @GenerateValue anotation dan istifade edeceyik
+    *
+    *
+    *
+    *
+    *
+    * Biz burada AtomicLong istifade etmeliyik. Sbeb odurki, biz oyrenmishdik ki bean default olaraq
+    * singleton dur.Butun tetbiqimizde birdene EventRepository var. Elave olaraq spring de web her sorgunu ayri thread de ishledi
+    * meselen ferz edekki iki admin eyni anda tedbir yaradarsa nextID+
+    *
+    *1. nextId-ni oxu        (thread A: 5)      (thread B: 5)
+    2.1 əlavə et           (thread A: 6)      (thread B: 6)
+    3. geri yaz             (thread A: 6)      (thread B: 6)
+    *
+    *
+    *
+    * Netice de her iki tedbir ID = 5 alir ve Map biri digerin qiymetini silir. Buna biz race condition
+    * deyirk ve chox ciddi problemdi. Bunun qarshisin almaq uchun biz AtomicLong methodundan istifade edeceyik,
+    * hansiki bu problemi hell edir. (atomic) yeni bolunmez edir.
+    *
+    * */
+
+    private final Map<Long, Event> events = new ConcurrentHashMap<>();
+
+    private final AtomicLong idGenerator = new AtomicLong(1);
+
+// Bu method hem yeni tedbir yaratmaq (create) hemde yaranmish tedbiri update elemek uchun istifade oluncaq method olacaqdir
+    public Event save(Event event) {
+        // Burada yoxlayirq ki gelen tedbirin IDsi vardimi?
+        if(event.getId() == null){
+            // Eger IDsi nulldusa demeli bu yeni tedbir olacaqdir
+            //idGenerator.getAndIncrement() cari reqem hansidisa onun ustune bir gelib qeyd edecekdir.
+
+            event.setId(idGenerator.getAndIncrement());
+        }
+
+        // Biz tedbiri map daxilinde saxliyiriq (Key = ID, Value = event obyektdi)
+        //Eger bu ID mapde yoxdusa yeni bir tedbir yaracaqdir.
+        // Eger yox event varsa kohne melumat yenisi ile evez oluncaqdir.
+
+        events.put(event.getId(), event);
+
+        //Sonda artiq IDsi olan ve yaddashda saxlanilmish tedbiri geri qaytaririrq.
+
+        return event;
 
 
-    //private = map e bashqa classdan muraciet etmek olmur
-    // final = map e sonradan bashqa obyekt menimsildile bilmez
-    // map = key ve value formatinda melumat saxlayan interfacedir.
-    // Long = eventin IDsi --> Key
-    // Event = event ozu valuesi ---> Value
-    // LinkedHashMap = melumatlarin elave edilme ardicilligi ile saxlayan MAP implementasiyasi
-    // events = field in adi
-
-// Sual yarana bilerki, final halda mapa yeni Event elave ede bilirikmi?
-    // Cavab beli
-    // Chunki final map in daxilinde melumatlarin deyishdirilmesine deil, Map e olan istinadin deyishmesine mane
-    // olur
-
-
-
-
-    //-------------------------SAVE EVENT METHOD---------------------------------------
-
-
-    // Burada metodumuz Event tipinde obyekt qebul edir ve Event tipinde obyekt qaytarir.
-    public  Event save(Event event){
-        // Burada getter methodu vasitesi ile event in IDsini elde edirik
-        Long id = event.getId();
-        // Bu methodlar biz artiq event obyektini LinkedHashMap daxilinde saxliyiriq.
-        events.put(id, event);
-        //LinkedHashMap da da key-value formatinda saxliyriyq ki bize rahat olsun
-
-        return  event;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//     Bu hissede biz ozumuz new EventRepository() termininden istifade etmirik. Oyrediyimiz kimi bu ishi bize Spring komek edecek.
+//
+//
+//    // Amma biz diqqetle baxsaq gorerik ki, LinkedHashMap uchun biz new keyworddunden istifade edirik chunki biz ozumuz yaradiriq.
+//    private final Map<Long, Event> events =
+//            new LinkedHashMap<>();
+//
+//
+//    //private = map e bashqa classdan muraciet etmek olmur
+//    // final = map e sonradan bashqa obyekt menimsildile bilmez
+//    // map = key ve value formatinda melumat saxlayan interfacedir.
+//    // Long = eventin IDsi --> Key
+//    // Event = event ozu valuesi ---> Value
+//    // LinkedHashMap = melumatlarin elave edilme ardicilligi ile saxlayan MAP implementasiyasi
+//    // events = field in adi
+//
+// Sual yarana bilerki, final halda mapa yeni Event elave ede bilirikmi?
+//    // Cavab beli
+//    // Chunki final map in daxilinde melumatlarin deyishdirilmesine deil, Map e olan istinadin deyishmesine mane
+//    // olur
+//
+//
+//
+//
+//    //-------------------------SAVE EVENT METHOD---------------------------------------
+//
+//
+//    // Burada metodumuz Event tipinde obyekt qebul edir ve Event tipinde obyekt qaytarir.
+//    public  Event save(Event event){
+//        // Burada getter methodu vasitesi ile event in IDsini elde edirik
+//        Long id = event.getId();
+//        // Bu methodlar biz artiq event obyektini LinkedHashMap daxilinde saxliyiriq.
+//        events.put(id, event);
+//        //LinkedHashMap da da key-value formatinda saxliyriyq ki bize rahat olsun
+//
+//        return  event;
+//    }
+
+
+
 
 
 
