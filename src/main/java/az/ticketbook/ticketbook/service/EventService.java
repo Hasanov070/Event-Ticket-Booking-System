@@ -1,10 +1,14 @@
 package az.ticketbook.ticketbook.service;
 
 import az.ticketbook.ticketbook.entity.Event;
+import az.ticketbook.ticketbook.exceptions.EventNotFoundException;
+import az.ticketbook.ticketbook.exceptions.InvalidEventException;
 import az.ticketbook.ticketbook.repository.EventRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 /*Burada goruruk ki, EventService EventRepository ile birlikde ishlemek isteyir. Ona gore de biz burada
 * constructor injection dan istifade edeceyik*/
@@ -76,18 +80,18 @@ public class EventService {
 
         // Bu hissede biz exceptionlar veririk ki, rahat bilek
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Tədbirin adı boş ola bilməz");
+            throw new InvalidEventException("Tədbirin adı boş ola bilməz");
         }
 
         if (capacity <= 0) {
-            throw new IllegalArgumentException("Tutum 0-dan böyük olmalıdır");
+            throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
         }
 
 
         // Bu hissede ise biz string date inden bizim sistemin Time in veririk ki, kechmishde tedbir yaratmaq kimi bir
         //insident yashanmasin
         if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Tədbirin tarixi gələcəkdə olmalıdır");
+            throw new InvalidEventException("Tədbirin tarixi gələcəkdə olmalıdır");
         }
 
 
@@ -96,6 +100,44 @@ public class EventService {
         return eventRepository.save(event);// Bu hissede yeni melumatlari biz repository iye oturmeliyik
 
     }
+
+    /*Bizim repository de yazdigimiz metodlari indi service in ichinde yazib istifade edeceyik.*/
+
+    /*Butun tedbirler*/
+
+    public List<Event> getAllEvents() {
+        return eventRepository.findAll();
+    }
+
+
+    // getEventByID
+    /*Bizim optional oyrediyimiz metodu ID ile axtarmada istifade ederek ishimizi asanlashdiririq*/
+
+    public Event getEventById(Long id) {
+        Optional<Event> optionalEvent = eventRepository.findById(id);
+
+        if (optionalEvent.isEmpty()) {
+
+            throw new EventNotFoundException(id);
+        }
+
+        return optionalEvent.get();
+    }
+
+
+    //DeleteEvent()
+
+    // Burada repositoryunun daxilinde existsById istifade elemishdik eyni burda da biz yalandan
+    // gosterik ki olmamish eventi silsin, ona gore daha duzgun melumat vermish oluruq.
+
+    public void deleteEvent(Long id) {
+        if (!eventRepository.existsById(id)) {
+            throw new EventNotFoundException(id);
+        }
+        eventRepository.deleteById(id);
+    }
+
+
 
 
 

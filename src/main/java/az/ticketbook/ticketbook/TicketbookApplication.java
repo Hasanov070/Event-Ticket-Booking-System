@@ -34,9 +34,13 @@ public class TicketbookApplication {
 				"Jazz Festival",
 				"Açıq havada caz",
 				"Baku",
-				LocalDateTime.of(2025, 9, 19, 15, 0),
-				-5
+				LocalDateTime.of(2088, 9, 19, 15, 0),
+				5555
 		);
+
+		System.out.println("Tapıldı: " + eventService.getEventById(1L));
+
+		System.out.println("Tapıldı: " + eventService.getEventById(9999L));
 
 		System.out.println(e1);
 		System.out.println(e2);
