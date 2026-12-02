@@ -71,6 +71,10 @@ public class EventService {
 
     public Event createEvent(String name, String description, String location, LocalDateTime eventDate, int capacity){
 
+        // bu hissede id ve status yoxdur o sistem terefinden verilecek
+
+
+        // Bu hissede biz exceptionlar veririk ki, rahat bilek
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Tədbirin adı boş ola bilməz");
         }
@@ -79,6 +83,9 @@ public class EventService {
             throw new IllegalArgumentException("Tutum 0-dan böyük olmalıdır");
         }
 
+
+        // Bu hissede ise biz string date inden bizim sistemin Time in veririk ki, kechmishde tedbir yaratmaq kimi bir
+        //insident yashanmasin
         if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Tədbirin tarixi gələcəkdə olmalıdır");
         }
@@ -86,7 +93,7 @@ public class EventService {
 
         Event event = new Event(name.trim(), description, location, eventDate, capacity);
 
-        return eventRepository.save(event);
+        return eventRepository.save(event);// Bu hissede yeni melumatlari biz repository iye oturmeliyik
 
     }
 
