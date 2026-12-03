@@ -95,9 +95,30 @@ public class EventResponse {
     public int getCapacity() {
         return capacity;
     }
-    public EventStatus getStatus() {
+   /* public EventStatus getStatus() {
         return status;
-    }
+    }*/
+
+    /*{
+
+    Test eledikden sonra cavabimiz bele gorunecek
+  "id": 1,
+  "name": "Formula 1",
+  "description": "Azerbaijan Grand Prix",
+  "location": "Baku",
+  "eventDate": "2027-09-19T15:00:00",
+  "capacity": 5000
+
+
+  Status yoxa chixdi, hech bir xeta yoxdur. Status sessizce itdi. Chunki Jackson private fieldlere baxmir
+  O obyekte cholden baxir, yeni yanliz public olani gorur. Bizim istifade elediyimiz encapsulation a aiddir.
+
+  Field obyektin ne saxladigidir, getter ise neyi gosterdiyidir. getter olmayanda field var, amma qapi yoxdur, ona gored
+  jackson onu tapa bilmir.
+}*/
+
+
+
     /*EventReponse obyektini yaratdiqdan sonra onun ichindeki melumatlarin deyishdilrilmesine ehtiyac yoxdur
     * Biz onu yaradiriq ve JSON kimi user e gonderirik.
     *
