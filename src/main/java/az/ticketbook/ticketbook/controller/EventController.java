@@ -129,9 +129,4 @@ public class EventController {
 
 
 
-    // MÜVƏQQƏTİ: eksperiment üçün
-    @GetMapping("/raw")
-    public List<Event> getAllEventsRaw() {
-        return eventService.getAllEventsRaw();
-    }
 }

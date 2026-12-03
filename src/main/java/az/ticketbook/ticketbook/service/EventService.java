@@ -203,10 +203,7 @@ public class EventService {
 
 
 
-    // MÜVƏQQƏTİ: eksperiment üçün
-    public List<Event> getAllEventsRaw() {
-        return eventRepository.findAll();
-    }
+
 
 
 

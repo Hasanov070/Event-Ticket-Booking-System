@@ -95,9 +95,9 @@ public class EventResponse {
     public int getCapacity() {
         return capacity;
     }
-   /* public EventStatus getStatus() {
+    public EventStatus getStatus() {
         return status;
-    }*/
+    }
 
     /*{
 

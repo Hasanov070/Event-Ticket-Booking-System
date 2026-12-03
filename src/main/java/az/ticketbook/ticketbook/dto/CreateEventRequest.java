@@ -69,8 +69,7 @@ public class CreateEventRequest {
         return capacity;
     }
     public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
+        this.capacity = capacity; }
 }
 
 
