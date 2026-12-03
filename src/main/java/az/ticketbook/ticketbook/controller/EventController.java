@@ -1,6 +1,7 @@
 package az.ticketbook.ticketbook.controller;
 
 import az.ticketbook.ticketbook.dto.CreateEventRequest;
+import az.ticketbook.ticketbook.dto.EventResponse;
 import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.service.EventService;
 import org.springframework.http.HttpStatus;
@@ -53,7 +54,7 @@ public class EventController {
     /*Neye gore list chunki tek bir tedbir yox sistemdeki butun tedbirleri qaytardigimiz uchun
     * siyahi (LIST) tipi sechmishik, yaddashda hech bir tedbir olmasa bele, bu metod xeta vermir
     * ve istifadechiye bosh JSON qaytarir.*/
-    public List<Event> getAllEvents() {
+    public List<EventResponse> getAllEvents() {
         return eventService.getAllEvents();
     }
 
@@ -68,7 +69,8 @@ public class EventController {
     /*Bes yaxshi @PathVariable ne edir onun ishi nedi? URL ile Java arasinda korpu rolun oynayir
     * Meselen deyirki Get URL yolunda olan (path) sonundaki {id} yerine dushen 1 reqemini gotur ve getir
     * Java metodundaki Long ID deyisheninin ichine qoy.*/
-    public Event getEventById(@PathVariable Long id) {
+
+    public EventResponse getEventById(@PathVariable Long id) {
         return eventService.getEventById(id);
     }
 
@@ -95,7 +97,7 @@ public class EventController {
     * Bizde bu sebebden Event ichinde yox ayrica CreateEventRequest (DTO) yazdiq, esas meqsedi yanliz
     * kenardan gelen melumati qebul etmek uchun yaradilmish sade dashiyicidi. User id ve status yaza bilmir
     * bunlar sistem terefinden verilir.*/
-    public Event createEvent(@RequestBody CreateEventRequest request) {
+    public EventResponse createEvent(@RequestBody CreateEventRequest request) {
 
 
         /*Bu hissede ise EventController hech bir yoxlama elemir, sadece request qutusundaki olan 5 melumati
@@ -105,13 +107,7 @@ public class EventController {
         *
         * Axirda ise yaranmish Event objecti return olunur ve @RestController onu avtomatik JSON faylina chervirib
         * user e gosterir.*/
-        return eventService.createEvent(
-                request.getName(),
-                request.getDescription(),
-                request.getLocation(),
-                request.getEventDate(),
-                request.getCapacity()
-        );
+        return eventService.createEvent(request);
     }
 
     // DELETE /api/events/1
@@ -129,5 +125,13 @@ public class EventController {
         *  e verirki evvelce bayag yazdigimiz if (!eventRepository.existsById(id)) yoxlanilmasi ishlesin
         * Bu o demekdirki yeni silinmek isteyen tedbir yoxdursa o zaman sistem sakit dayanmasin ve bize exception vere bilsin*/
         eventService.deleteEvent(id);
+    }
+
+
+
+    // MÜVƏQQƏTİ: eksperiment üçün
+    @GetMapping("/raw")
+    public List<Event> getAllEventsRaw() {
+        return eventService.getAllEventsRaw();
     }
 }

@@ -15,7 +15,7 @@ public class Event {
     private LocalDateTime eventDate; // 2027-09-19T15:00
     private int capacity; //  5000
     private EventStatus status; // DRAFT
-
+    private String internalNote = "gizli";
 
 
 
@@ -78,6 +78,10 @@ public class Event {
 
     public EventStatus getStatus() {
         return status;
+    }
+
+    public String getInternalNote() {
+        return internalNote;
     }
 
 

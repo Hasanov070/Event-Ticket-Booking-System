@@ -1,5 +1,7 @@
 package az.ticketbook.ticketbook.service;
 
+import az.ticketbook.ticketbook.dto.CreateEventRequest;
+import az.ticketbook.ticketbook.dto.EventResponse;
 import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.exceptions.EventNotFoundException;
 import az.ticketbook.ticketbook.exceptions.InvalidEventException;
@@ -7,6 +9,7 @@ import az.ticketbook.ticketbook.repository.EventRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,45 +76,106 @@ public class EventService {
     * */
 
 
-    public Event createEvent(String name, String description, String location, LocalDateTime eventDate, int capacity){
 
-        // bu hissede id ve status yoxdur o sistem terefinden verilecek
+    public EventResponse createEvent(CreateEventRequest request) {
 
+        String name = request.getName();
+        int capacity = request.getCapacity();
+        LocalDateTime eventDate = request.getEventDate();
 
-        // Bu hissede biz exceptionlar veririk ki, rahat bilek
         if (name == null || name.isBlank()) {
             throw new InvalidEventException("Tədbirin adı boş ola bilməz");
         }
-
         if (capacity <= 0) {
             throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
         }
-
-
-        // Bu hissede ise biz string date inden bizim sistemin Time in veririk ki, kechmishde tedbir yaratmaq kimi bir
-        //insident yashanmasin
         if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
             throw new InvalidEventException("Tədbirin tarixi gələcəkdə olmalıdır");
         }
 
+        Event event = new Event(
+                name.trim(),
+                request.getDescription(),
+                request.getLocation(),
+                eventDate,
+                capacity
+        );
 
-        Event event = new Event(name.trim(), description, location, eventDate, capacity);
-
-        return eventRepository.save(event);// Bu hissede yeni melumatlari biz repository iye oturmeliyik
-
+        Event savedEvent = eventRepository.save(event);
+        return new EventResponse(savedEvent);                                 // ← YENİ: entity → DTO
     }
+
+
+
+
+
+
+
+//    public Event createEvent(String name, String description, String location, LocalDateTime eventDate, int capacity){
+//
+//        // bu hissede id ve status yoxdur o sistem terefinden verilecek
+//
+//
+//        // Bu hissede biz exceptionlar veririk ki, rahat bilek
+//        if (name == null || name.isBlank()) {
+//            throw new InvalidEventException("Tədbirin adı boş ola bilməz");
+//        }
+//
+//        if (capacity <= 0) {
+//            throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
+//        }
+//
+//
+//        // Bu hissede ise biz string date inden bizim sistemin Time in veririk ki, kechmishde tedbir yaratmaq kimi bir
+//        //insident yashanmasin
+//        if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
+//            throw new InvalidEventException("Tədbirin tarixi gələcəkdə olmalıdır");
+//        }
+//
+//
+//        Event event = new Event(name.trim(), description, location, eventDate, capacity);
+//
+//        return eventRepository.save(event);// Bu hissede yeni melumatlari biz repository iye oturmeliyik
+//
+//    }
 
     /*Bizim repository de yazdigimiz metodlari indi service in ichinde yazib istifade edeceyik.*/
 
     /*Butun tedbirler*/
 
-    public List<Event> getAllEvents() {
+   /* public List<Event> getAllEvents() {
         return eventRepository.findAll();
+    }*/
+    public List<EventResponse> getAllEvents() {                                   // ← DƏYİŞDİ
+        List<Event> events = eventRepository.findAll();
+        List<EventResponse> responses = new ArrayList<>();
+
+        for (Event event : events) {
+            responses.add(new EventResponse(event));
+        }
+
+        return responses;
     }
 
 
-    // getEventByID
-    /*Bizim optional oyrediyimiz metodu ID ile axtarmada istifade ederek ishimizi asanlashdiririq*/
+
+
+
+
+
+    public EventResponse getEventById(Long id) {
+        Optional<Event> optionalEvent = eventRepository.findById(id);
+
+        if (optionalEvent.isEmpty()) {
+            throw new EventNotFoundException(id);
+        }
+
+        return new EventResponse(optionalEvent.get());
+    }
+
+
+    /*// getEventByID
+    *//*Bizim optional oyrediyimiz metodu ID ile axtarmada istifade ederek ishimizi asanlashdiririq*//*
 
     public Event getEventById(Long id) {
         Optional<Event> optionalEvent = eventRepository.findById(id);
@@ -122,7 +186,7 @@ public class EventService {
         }
 
         return optionalEvent.get();
-    }
+    }*/
 
 
     //DeleteEvent()
@@ -138,6 +202,11 @@ public class EventService {
     }
 
 
+
+    // MÜVƏQQƏTİ: eksperiment üçün
+    public List<Event> getAllEventsRaw() {
+        return eventRepository.findAll();
+    }
 
 
 
