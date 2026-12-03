@@ -2,7 +2,6 @@ package az.ticketbook.ticketbook.controller;
 
 import az.ticketbook.ticketbook.dto.CreateEventRequest;
 import az.ticketbook.ticketbook.dto.EventResponse;
-import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.service.EventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
