@@ -3,29 +3,71 @@ package az.ticketbook.ticketbook.entity;
 import java.time.LocalDateTime;
 import az.ticketbook.ticketbook.enums.EventStatus;
 import az.ticketbook.ticketbook.exceptions.InvalidEventStatusException;
+/*Spring Boot 3+ versiyalarinda JPA standartlarin bu paketden gelir.
+* @Entity, @Table, @Id, @GeneratedValue kimi bazara aid butun annotationlar burdadir*/
+import jakarta.persistence.*;
 
 import java.time.format.DateTimeFormatter;
 
-
+/*@Entity Hibernate e bildirirki bu adi java classi deil verilenler bazasinda bir
+* cedvele qarshiliq gelir.
+* Eger biz bunu yazmasaydiq, Hibernate bu classi gormezden gelecekdi ve postgrasde hech bir
+* cedvel yaradilmayacaqdi.*/
+@Entity
+/*@Table(name = "events) ile bazadaki cedvelin adini konkret teyin edir.
+* Sual yarana bilerki neye gore yazdiq? yazmasaydiq Hibernate class adi ile eyni
+* "event" adli cedvel yaradilacaqdir. SQL standartlarina gore cedvel adlari cem halinda
+* "events"  yazilirki hem seliqeli olsun hemde gelecekde SQL achar sozleri ile adlar toqqushmasin*/
+@Table(name = "events")
 public class Event {
 
 
+    /*@Id bu field in cedvelindeki esas achar (Primary Key - hersetri unikal tanidan sutun)
+    * oldugu bildirir. Her @Entity classinin ichinde mutleq @Id olmalidir yoxsa JPA xeta verir.*/
+    @Id
+    /*@GeneratedValue(strategy = GenerationType.IDENTITY) ID nomrelerini avtomatik artirilmasini
+    * bir basha postgreSQL in oz ohdesine buraxir.
+    * Evvelceden biz bunlari el ile yazirdiq indi buna ehtiyac yoxdur POSTGRES hell edecek*/
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;  // ID = 1
+
+/*Bu fieldlerin uzerinde annotion olmasa bele POSTGRES sutunlari ozu yarada bilir
+* meselen name, eventDate -> event_date bu shekilde davam edecek*/
     private String name; // Name = Formula 1 Grand Prix Baku
     private String description; // International racing event
     private String location; // Baku City Circuit
     private LocalDateTime eventDate; // 2027-09-19T15:00
     private int capacity; //  5000
+
+
+    /* Sual yarana bilerki neye gore @Enumerated(EnumType.STRING) yazdiq?
+   Cavab budur ki, bunu yazmasaydiq Hibernate susmaya gore (ORDINAL) enum deyerlerini bazaya sira nomresi kimi
+   yazacaqdi (DRAFT -> 0, PUBLISHED -> 1, COMPLETED -> 2). Sabah enum-un ortasina yeni status elave etsek
+   bazadaki kohne reqemler qarishardi. EnumType.STRING yazmaqla bazada birbasha "DRAFT", "PUBLISHED" kimi aydin metn saxlayiriq. */
+    @Enumerated(EnumType.STRING)
     private EventStatus status; // DRAFT
 
 
 
-
+    /* static ve final olan deyishenleri JPA avtomatik gormezden gelir — yeni bazada "formatter" adli lazimsiz sutun yaratmir. */
     private static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
+/*Men burda anlamag achalishiram ki, bizim 5 parametrli contructormuz ola ola neye gore
+* bu bosh contructor neye lazimdi?
+* Sbeb odukri, Hibernate bazadan melumat oxuyanda (SELECT * FROM events) evvelce bu bosh contructor ile
+* ichi bosh bir Event obyekti yaradir, sonra ise bazadaki sutun deyerlerini bir bir ichine doldurur
+* Bosh contructor olmasa Hibernate obyekti yarada bilmeyib xeta verer.
+*
+* Bes yaxshi bunu basha duhsduk niye public yox private yox protected yazdiq?
+*
+* Chunki public yazmasaydiq kimse sehven new Event() yazib butun fieldleri null olan olan yarimchiq
+* bir tedbiq yarada bilerdi. Protected yazmaqla hem oz qaydamizi qoruryuq hemde JPA/Hibernate in bu
+* constructora chatmasina icaze veirirk*/
+    protected Event() {
+    }
 
-/*Example verilen adlardi*/
+
 
 
     // Constructor hazirlayaraq yeni event yaradarken onun melumatlarin qebul edeceyik
