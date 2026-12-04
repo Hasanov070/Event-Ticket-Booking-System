@@ -43,6 +43,17 @@ Postman ◀──JSON── Event (entity) ◀────── Controller ◀�
 /*Her zaman yadimizda saxlamaliqki, Controller den hech vaxt entity qaytarma Hemishe DTO qaytar qizil qaydadir.*/
 
 
+
+/*Men test eledikde gorurem ki, fieldlar elifba sirasi ile gelir buda menim xoshuma gelmir isyiterem ki ardicilliqla gelsin buna gorede,
+* elifba sirasi ile duzulmeyin isteyirem. Bunun esas meseleso Jackson 3 de default olaraq qayda deyishib elifba sirasi ile duzulur. Problemdimi?
+* xeyr sadece visual baximdan ilkin novbede chashmaq istemirem deye elave metod yazacam ki sira ile versin postmanda gore bilim.*/
+
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+@JsonPropertyOrder({"id", "name", "description", "location", "eventDate", "capacity", "status"})
+
+
 public class EventResponse {
 
     private Long id;

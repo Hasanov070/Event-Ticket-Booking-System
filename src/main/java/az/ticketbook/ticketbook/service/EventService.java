@@ -2,6 +2,7 @@ package az.ticketbook.ticketbook.service;
 
 import az.ticketbook.ticketbook.dto.CreateEventRequest;
 import az.ticketbook.ticketbook.dto.EventResponse;
+import az.ticketbook.ticketbook.dto.UpdateEventRequest;
 import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.exceptions.EventNotFoundException;
 import az.ticketbook.ticketbook.exceptions.InvalidEventException;
@@ -78,31 +79,18 @@ public class EventService {
 
 
     public EventResponse createEvent(CreateEventRequest request) {
-
-        String name = request.getName();
-        int capacity = request.getCapacity();
-        LocalDateTime eventDate = request.getEventDate();
-
-        if (name == null || name.isBlank()) {
-            throw new InvalidEventException("Tədbirin adı boş ola bilməz");
-        }
-        if (capacity <= 0) {
-            throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
-        }
-        if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
-            throw new InvalidEventException("Tədbirin tarixi gələcəkdə olmalıdır");
-        }
+        validateEvent(request.getName(), request.getCapacity(), request.getEventDate());
 
         Event event = new Event(
-                name.trim(),
+                request.getName().trim(),
                 request.getDescription(),
                 request.getLocation(),
-                eventDate,
-                capacity
+                request.getEventDate(),
+                request.getCapacity()
         );
 
         Event savedEvent = eventRepository.save(event);
-        return new EventResponse(savedEvent);                                 // ← YENİ: entity → DTO
+        return new EventResponse(savedEvent);
     }
 
 
@@ -202,6 +190,55 @@ public class EventService {
     }
 
 
+    /*Bu yazdigimiz metodu yanliz EventService in ozu istifade ede biler, void hechne qaytarmir eger her shey duzgundurse hechne elemir.
+    *
+    *
+    *  Bes biz chagiranda ne bash verir
+    *
+    * validateEvent( request.getName(), request.getCapacity(), request.getEventDate() )
+                     │                    │                      │
+                     ▼                    ▼                      ▼
+validateEvent( String name,         int capacity,       LocalDateTime eventDate )
+*
+* Esas mesele ise sira vacibdir, sirani deyishsek java xeta verecek, chunki tipler uygun gelmeyecek*/
+    private void validateEvent(String name, int capacity, LocalDateTime eventDate) {
+        if (name == null || name.isBlank()) {
+            throw new InvalidEventException("Tədbirin adı boş ola bilməz");
+        }
+        if (capacity <= 0) {
+            throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
+        }
+        if (eventDate == null || eventDate.isBefore(LocalDateTime.now())) {
+            throw new InvalidEventException("Tədbirin tarixi gələcəkdə olmalıdır");
+        }
+    }
+
+
+    public EventResponse updateEvent(Long id, UpdateEventRequest request){
+
+        //Tapmaq metodu
+        Optional<Event> optionalEvent = eventRepository.findById(id);
+        if (optionalEvent.isEmpty()) {
+            throw new EventNotFoundException(id);
+        }
+        Event event = optionalEvent.get();
+
+
+        //Yoxlamaq Metodu
+        validateEvent(request.getName(), request.getCapacity(), request.getEventDate());
+
+
+        // Update elemek metodu
+        event.setName(request.getName().trim());
+        event.setDescription(request.getDescription());
+        event.setLocation(request.getLocation());
+        event.setEventDate(request.getEventDate());
+        event.setCapacity(request.getCapacity());
+
+        // Saxlamaq metodu
+        Event savedEvent = eventRepository.save(event);
+        return new EventResponse(savedEvent);
+    }
 
 
 

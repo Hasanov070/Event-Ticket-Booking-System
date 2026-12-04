@@ -2,6 +2,7 @@ package az.ticketbook.ticketbook.controller;
 
 import az.ticketbook.ticketbook.dto.CreateEventRequest;
 import az.ticketbook.ticketbook.dto.EventResponse;
+import az.ticketbook.ticketbook.dto.UpdateEventRequest;
 import az.ticketbook.ticketbook.service.EventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -111,20 +112,36 @@ public class EventController {
 
     // DELETE /api/events/1
 
-    /*Evvelki id ile axtardigimiz kimi burda da eyni mentqi istifade edeceyik, bizim full eventi yazmagimza ehtiyac yoxdur,
-    * sadece olaraq id sine gore sileceyik */
-    @DeleteMapping("/{id}")
-    /*Burda ise emeliyyat bitende ugurlu oldugu halda 204 No Content status kodunu qaytarsin. REST API
-    * Standartlarina gore hech bir mezmun qaytarilmadiqda 204 No content qaytarmalidi.  */
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    /*Bu hissede ise eyni qayda da oldugu kimi @PathVariable id yerine yazilan reqemi goturub Java
-    * metodundaki deyishenin yerine oturur, bunu yazmasaydiq spring url den hemin reqemi oxuya bilmezdi.*/
-    public void deleteEvent(@PathVariable Long id) {
-        /*EventController hech bir basha EventRepository ye muraciet edib event.remove(id) etmir. Ishi EventService
-        *  e verirki evvelce bayag yazdigimiz if (!eventRepository.existsById(id)) yoxlanilmasi ishlesin
-        * Bu o demekdirki yeni silinmek isteyen tedbir yoxdursa o zaman sistem sakit dayanmasin ve bize exception vere bilsin*/
-        eventService.deleteEvent(id);
+        /*Evvelki id ile axtardigimiz kimi burda da eyni mentqi istifade edeceyik, bizim full eventi yazmagimza ehtiyac yoxdur,
+        * sadece olaraq id sine gore sileceyik */
+        @DeleteMapping("/{id}")
+        /*Burda ise emeliyyat bitende ugurlu oldugu halda 204 No Content status kodunu qaytarsin. REST API
+        * Standartlarina gore hech bir mezmun qaytarilmadiqda 204 No content qaytarmalidi.  */
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        /*Bu hissede ise eyni qayda da oldugu kimi @PathVariable id yerine yazilan reqemi goturub Java
+        * metodundaki deyishenin yerine oturur, bunu yazmasaydiq spring url den hemin reqemi oxuya bilmezdi.*/
+        public void deleteEvent(@PathVariable Long id) {
+            /*EventController hech bir basha EventRepository ye muraciet edib event.remove(id) etmir. Ishi EventService
+            *  e verirki evvelce bayag yazdigimiz if (!eventRepository.existsById(id)) yoxlanilmasi ishlesin
+            * Bu o demekdirki yeni silinmek isteyen tedbir yoxdursa o zaman sistem sakit dayanmasin ve bize exception vere bilsin*/
+            eventService.deleteEvent(id);
+        }
+
+
+    /*Evvelki id ile sildiyimiz ve axtardigimiz kimi burda da eyni mentiqi istifade edeceyik, hansi tedbiri
+- yenileyeceyimizi bilmek uchun id sine gore tapacagiq. REST API standartlarina gore movcud melumati
+- yenileyende PUT istifade olunur ve ugurlu olanda avtomatik 200 OK status kodunu qaytarir. */
+    @PutMapping("/{id}")
+        /*Bu hissede ise eyni qayda da oldugu kimi @PathVariable id yerine yazilan reqemi goturub Java
+- metodundaki deyishenin yerine oturur, @RequestBody ise Postman-dan gonderilen yeni JSON melumatlarini
+- oxuyub UpdateEventRequest obyektine chevirir, bunu yazmasaydiq spring json-u oxuya bilmezdi.*/
+    public EventResponse updateEvent(@PathVariable Long id, @RequestBody UpdateEventRequest request) {
+            /*EventController hech bir birbasha EventRepository ye muraciet edib melumati deyishmir. Ishi EventService
+- e verir ki evvelce bayag yazdigimiz yoxlanilmalar ishlesin
+- Bu o demekdir ki yeni yenilenmek isteyen tedbir yoxdursa ve ya gonderilen melumatlar sehvdirse sistem sakit dayanmasin ve bize exception vere bilsin*/
+        return eventService.updateEvent(id, request);
     }
+
 
 
 
