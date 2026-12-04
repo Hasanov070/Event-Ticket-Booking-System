@@ -3,6 +3,7 @@ package az.ticketbook.ticketbook.controller;
 import az.ticketbook.ticketbook.dto.CreateEventRequest;
 import az.ticketbook.ticketbook.dto.EventResponse;
 import az.ticketbook.ticketbook.dto.UpdateEventRequest;
+import az.ticketbook.ticketbook.entity.Event;
 import az.ticketbook.ticketbook.service.EventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -142,6 +143,35 @@ public class EventController {
         return eventService.updateEvent(id, request);
     }
 
+
+    /*Sual yarana bilerki, neye gore statusu deyishirikse @PutMapping yox @PostMapping istifade edirik
+    * axi biz update uchun @PutMapping istifade elemishdik
+    * Chunki PUT butun melumatlari bu yeni JSON body ile evez et demekdir ve elave olaraq
+    * @RequestBody teleb edir. Burda ise hech bir JSON body gondermirik (@RequestBody yoxdur)
+    * sadece sistemde konkret bir emeliyyat yeni PUBLISH, COMPELETE, ve CANCEL icra edirik.
+    * REST standartlarinda bele emeliyyatlar uchun POST ishledilir.
+    * Elave @ResponseStatus yazmiriq, chunki yeni obyekt yaratmiriq movcud olan tedbiri
+    * uygun format 200 OK ile qaytaririq
+    * */
+
+
+    //POST /api/events/1/publish
+    @PostMapping("/{id}/publish")
+    public EventResponse publishEvent(@PathVariable Long id){
+        return eventService.publishEvent(id);
+    }
+
+    //POST /api/events/1/complete
+    @PostMapping("/{id}/complete")
+    public EventResponse completeEvent(@PathVariable Long id){
+        return eventService.completeEvent(id);
+    }
+
+    //POST /api/events/1/cancel
+    @PostMapping("/{id}/cancel")
+    public EventResponse cancelEvent(@PathVariable Long id){
+        return eventService.cancelEvent(id);
+    }
 
 
 

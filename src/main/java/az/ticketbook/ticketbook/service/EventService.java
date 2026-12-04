@@ -213,6 +213,54 @@ validateEvent( String name,         int capacity,       LocalDateTime eventDate 
         }
     }
 
+/*Evvelki derslerde optional yoxlamisini tap yoxdusa EventNotFoundException at hem
+* getEventById, hemde updateEvent ichinde tekrar-tekrar yazmishdiq. Indi ise bu 3 yemi metodda lazim olacaq deye
+* Kod tekrari olmasin deye DRY prinsipine esasen onu ayri private helper metoduna chixardiriq
+* validateEvent() den ferqi odurki metod void deil ve tapdigi hazir Eventin obyektini geri qaytarir.*/
+
+
+
+    private Event findEventOrThrow(Long id) {
+        Optional<Event> optionalEvent = eventRepository.findById(id);
+        if (optionalEvent.isEmpty()) {
+            throw new EventNotFoundException(id);
+        }
+        return optionalEvent.get();
+    }
+
+
+
+    /*Burda servicesin ishi chox sadedir. chunki biznes qaydasini ozu yoxlamir, sadece 3 addimi elaqelendirir.
+    * Binci findEventOrThrow(id) -> tebdiri tapir yoxdursa 404 not found atir
+    * event.publish() -> event obyektine dyeirki yayimla icaze yoxdursa 409 at
+    * eventReposiotry.save(event) -> deyishmish veziyyeti yaddasha yazir (gelecekde real database istifade
+    * edende UPDATE gondermek uchun save() chagirmaq laizmdir.*/
+    public EventResponse publishEvent(Long id) {
+        Event event = findEventOrThrow(id);
+        event.publish();
+        Event savedEvent = eventRepository.save(event);
+        return new EventResponse(savedEvent);
+
+    }
+
+    /*Uygun olaraq mentiqle tedbiri COMPLETED statusuna kechirir, yanliz
+    * PUBLISHED statusundadirsa ugurlu olacaq esk halda Event.complete xeta atacaq.*/
+    public EventResponse completeEvent(Long id) {
+        Event event = findEventOrThrow(id);
+        event.complete();
+        Event savedEvent = eventRepository.save(event);
+        return new EventResponse(savedEvent);
+    }
+
+    /*Tedbiri Cancel statusuna kechirir.
+    * Tedbir DRAFT ya PUBLISHEDdirse legv olunacaq, COMPLETEDdirse 409 xetasi verecek*/
+    public EventResponse cancelEvent(Long id){
+        Event event = findEventOrThrow(id);
+        event.cancel();
+        Event savedEvent = eventRepository.save(event);
+        return new EventResponse(savedEvent);
+    }
+
 
     public EventResponse updateEvent(Long id, UpdateEventRequest request){
 
@@ -239,6 +287,36 @@ validateEvent( String name,         int capacity,       LocalDateTime eventDate 
         Event savedEvent = eventRepository.save(event);
         return new EventResponse(savedEvent);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

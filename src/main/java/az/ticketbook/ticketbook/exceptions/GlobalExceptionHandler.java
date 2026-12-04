@@ -47,4 +47,19 @@ public class GlobalExceptionHandler{
           Spring öz qaydası ilə cavab verir: 400 + standart format*/
 
 
+
+    /*Eger bunu yazmasaydiq event in ichinde InvalidEventStatusException atilanda Spring onu hansi
+    * HTTP kodu  oldugunu bilmeyecekdi ve POSTMANA 500 Internal Server error qaytacaqdi amma bilirik,
+    * serverde bele bir problem yoxdu.
+    * @ExceptionHandler(InvalidEventStatusException) Springe deyirki lahiyenin harasinda bele bir xeta alsan tut.
+    *
+    * @ResponseStatus(HttpStatus.CONFLICT) ise mushteriye 409 conflict kodun gonderir, yeni serverde problem yoxdur
+    * user gonderinde bir problem var o demekdi.*/
+    @ExceptionHandler(InvalidEventStatusException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleInvalidEventStatus(InvalidEventStatusException exception){
+        return new ErrorResponse(409, exception.getMessage());
+    }
+
+
 }

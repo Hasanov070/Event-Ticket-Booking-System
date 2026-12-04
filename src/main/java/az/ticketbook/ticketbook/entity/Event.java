@@ -2,6 +2,8 @@ package az.ticketbook.ticketbook.entity;
 
 import java.time.LocalDateTime;
 import az.ticketbook.ticketbook.enums.EventStatus;
+import az.ticketbook.ticketbook.exceptions.InvalidEventStatusException;
+
 import java.time.format.DateTimeFormatter;
 
 
@@ -79,6 +81,56 @@ public class Event {
     public EventStatus getStatus() {
         return status;
     }
+
+    /*            Publish                  Finish event
+  DRAFT  ───────────▶  PUBLISHED  ───────────────▶  COMPLETED
+    │                      │
+    │ Cancel               │ Cancel
+    ▼                      ▼
+  CANCELLED            CANCELLED*/
+
+
+/*Men burda anlamaga chalishiram ki neye gore bu 3 metodu biz EventService e yox, ancaq eventin
+* ichinde yazdiq?
+*
+* Sebeb od ki, status field i Event in ozune mexsusdur. Eger biz Event de adi setStatus() yazsaydiq,
+* gelecekde bashqa bir Service meselen dushunek ki bookingservice yaziriq hemin moment qaydani unudub DRAFT tedbirini
+* bir basha COMPLETED yaza biler ede biler. Qaydani bizim Eventin ichine qoymagla obketyi qoruyuurq
+* Bu o demekdir ki icazesiz statusa kechmek olmur.*/
+
+
+    /*TEdbiri satisha chixarmaq uchundu. State diagrama gore yanliz DRAFT statusunda olan tedbir PUBLISHED ola biler.
+    * Eger tedbir artiq PUBLISHED COMPLETED ve yaxud Canceled edilibse, if ishleyir ve bize xeta verir*/
+    public void publish() {
+        if (status != EventStatus.DRAFT) {
+            throw new InvalidEventStatusException(
+                    "Yalnız DRAFT tədbir yayımlana bilər. İndiki status: " + status);
+        }
+        status = EventStatus.PUBLISHED;
+    }
+
+/*Tedbir kechirlib bitdikden sonra statusunu baglamaq uchundur. Yalniz staishda olan (PUBLISHED) tedbir
+* COMPLTED ola biler. Hech bir yayimlanmamish tedbir ve ya legv olunmush tedbir COMPLETE ola bilmez.*/
+    public void complete() {
+        if (status != EventStatus.PUBLISHED) {
+            throw new InvalidEventStatusException(
+                    "Yalnız PUBLISHED tədbir başa çata bilər. İndiki status: " + status);
+        }
+        status = EventStatus.COMPLETED;
+    }
+
+/*Burda biz && ve operatorundan istifade edirik, yeni status hem DRAFT deilse hemde PUBLISHED deilse xeta at demekdi.
+* Yeni ki ancaq DRAFT ve yaxud PUBLISHED olan eveni cancel etmek olar. COMPLETED ve CANCELLED son statuslardi, onlardan
+* hech yere getmek olmur.*/
+    public void cancel() {
+        if (status != EventStatus.DRAFT && status != EventStatus.PUBLISHED) {
+            throw new InvalidEventStatusException(
+                    "Yalnız DRAFT və ya PUBLISHED tədbir ləğv edilə bilər. İndiki status: " + status);
+        }
+        status = EventStatus.CANCELLED;
+    }
+
+
 
 
     // Setter methodlari
