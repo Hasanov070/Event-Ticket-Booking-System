@@ -38,21 +38,7 @@ public class Event {
     private String location; // Baku City Circuit
     private LocalDateTime eventDate; // 2027-09-19T15:00
     private int capacity; //  5000
-    private String imageUrl;
-    /*Bu hissede men yeni field elave etsem yeni erro alacam ve application ishlemeycek. chunki Flywayda istifade olunan schema
-    * ile menim fieldler arasinda ferq var ona gore bu xetani bize hibernate verir. biz application prorperties de update i validate eledik
-    * o demekdiki hibernate gedib yoxlayacaq gorecek her shey yolundadimi, evvelceden sutunlari duzurdu amma indi ancaq yoxlayir
-    *
-    * Ashagida aldigim erroru gosterirem
-    * aused by: org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: missing column [image_url] in table [events]
-	at org.hibernate.tool.schema.internal.AbstractSchemaValidator.validateTable(AbstractSchemaValidator.java:141) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at org.hibernate.tool.schema.internal.GroupedSchemaValidatorImpl.validateTables(GroupedSchemaValidatorImpl.java:42) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at org.hibernate.tool.schema.internal.AbstractSchemaValidator.performValidation(AbstractSchemaValidator.java:97) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at org.hibernate.tool.schema.internal.AbstractSchemaValidator.doValidation(AbstractSchemaValidator.java:75) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator.performDatabaseAction(SchemaManagementToolCoordinator.java:278) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator.lambda$process$1(SchemaManagementToolCoordinator.java:101) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
-	at java.base/java.util.HashMap.forEach(HashMap.java:1430) ~[na:na]
-	at org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator.process(SchemaManagementToolCoordinator.java:100) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final].*/
+
 
 
     /* Sual yarana bilerki neye gore @Enumerated(EnumType.STRING) yazdiq?

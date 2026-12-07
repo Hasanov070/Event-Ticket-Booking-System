@@ -79,7 +79,7 @@ public class EventService {
 
 
     public EventResponse createEvent(CreateEventRequest request) {
-        validateEvent(request.getName(), request.getCapacity(), request.getEventDate());
+        validateEvent(request.getName(), request.getLocation(), request.getCapacity(), request.getEventDate());
 
         Event event = new Event(
                 request.getName().trim(),
@@ -201,10 +201,15 @@ public class EventService {
 validateEvent( String name,         int capacity,       LocalDateTime eventDate )
 *
 * Esas mesele ise sira vacibdir, sirani deyishsek java xeta verecek, chunki tipler uygun gelmeyecek*/
-    private void validateEvent(String name, int capacity, LocalDateTime eventDate) {
+    private void validateEvent(String name, String location, int capacity, LocalDateTime eventDate) {
         if (name == null || name.isBlank()) {
             throw new InvalidEventException("Tədbirin adı boş ola bilməz");
         }
+
+        if (location == null || location.isBlank()){
+            throw new InvalidEventException("Tədbirin məkanı boş ola bilməz");
+        }
+
         if (capacity <= 0) {
             throw new InvalidEventException("Tutum 0-dan böyük olmalıdır");
         }
@@ -273,7 +278,7 @@ validateEvent( String name,         int capacity,       LocalDateTime eventDate 
 
 
         //Yoxlamaq Metodu
-        validateEvent(request.getName(), request.getCapacity(), request.getEventDate());
+        validateEvent(request.getName(), request.getLocation(), request.getCapacity(), request.getEventDate());
 
 
         // Update elemek metodu
